@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="けんちゃん8さい">
+<meta name="theme-color" content="#2b1d6e">
+<meta name="robots" content="noindex, nofollow">
+<title>けんちゃん 8さい おめでとう！</title>
+<link rel="apple-touch-icon" href="assets/images/icon.png">
+<link rel="icon" href="assets/images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== カウントダウン ===== -->
+<section id="countdown" class="screen hidden">
+  <div class="bg"></div>
+  <header class="cd-head">
+    <div class="ribbon">けんちゃん <b>8</b>さいの おたんじょうびまで</div>
+    <div id="sub" class="sub"></div>
+  </header>
+  <div id="counter" class="counter"></div>
+  <div id="meter"><span class="mlabel">ワクワク メーター</span><div class="cells"></div></div>
+  <div class="stage">
+    <div class="chara ken"><div class="hopper"><img src="assets/images/ken-chibi.png" alt="けんちゃん"></div><div class="bubble"></div></div>
+    <div class="chara eight"><div class="hopper"><img src="assets/images/gold-eight.png" alt="エイト"></div><div class="bubble"></div></div>
+  </div>
+  <nav class="menu">
+    <button class="btn b-stack" data-game="stack"><span class="ico">🧱</span>ブロック つみあげ</button>
+    <button class="btn b-piano" data-game="piano"><span class="ico">🎹</span>ピアノ</button>
+  </nav>
+</section>
+
+<!-- ===== 当日 ===== -->
+<section id="party" class="screen hidden">
+  <div class="bg"></div>
+  <canvas id="fxBack"></canvas>
+  <div id="ptitle" class="ptitle"></div>
+  <div class="pstage">
+    <div class="pchara ken"><div class="hopper"><img src="assets/images/ken-party.png" alt="けんちゃん"></div><div class="bubble"></div></div>
+    <div class="cakewrap"><div class="cake"><img src="assets/images/cake.png" alt="ケーキ"><div id="candles"></div></div></div>
+    <div class="pchara eight"><div class="hopper"><img src="assets/images/gold-eight.png" alt="エイト"></div><div class="bubble"></div></div>
+  </div>
+  <div id="hint" class="hint"></div>
+  <div id="parade"></div>
+  <nav class="menu pmenu">
+    <button class="btn b-letter" id="letterBtn"><span class="ico">💌</span>てがみ</button>
+    <button class="btn b-stack" data-game="stack"><span class="ico">🧱</span>ブロック</button>
+    <button class="btn b-piano" data-game="piano"><span class="ico">🎹</span>ピアノ</button>
+    <button class="btn b-again" id="againBtn"><span class="ico">🎉</span>もういちど</button>
+  </nav>
+  <div id="songBar"><div class="t">♪ ハッピーバースデー けんちゃん ♪</div><div class="bar"><i></i></div></div>
+</section>
+<div id="bigEight" class="hidden">8</div>
+
+<!-- ===== ゲーム：ブロックつみあげ ===== -->
+<div id="gameStack" class="modal hidden">
+  <div class="mhead">
+    <button class="back" data-act="close">◀ もどる</button>
+    <div class="mtitle">ブロック つみあげ</div>
+    <div class="score">8が できた <b class="made">0</b>こ</div>
+  </div>
+  <div class="mbody">
+    <canvas></canvas>
+    <div class="hud"><div class="need"></div><div class="eq"></div></div>
+    <button class="btn change" data-act="change">チェンジ <span>3</span></button>
+    <div class="toast"></div>
+    <img class="gold-pop" src="assets/images/gold-eight.png" alt="">
+  </div>
+</div>
+
+<!-- ===== ゲーム：ピアノ ===== -->
+<div id="gamePiano" class="modal hidden">
+  <div class="mhead">
+    <button class="back" data-act="close">◀ もどる</button>
+    <div class="mtitle">ピアノで ハッピーバースデー</div>
+    <div class="prog"></div>
+  </div>
+  <div class="pbody">
+    <div class="modes">
+      <button data-mode="demo">👂 おてほん</button>
+      <button data-mode="guide">🎵 ひいてみよう</button>
+      <button data-mode="free">🎹 じゆうに ひく</button>
+    </div>
+    <div class="ptop">
+      <img class="pk" src="assets/images/ken-chibi.png" alt="">
+      <div class="song"></div>
+    </div>
+    <div class="hint"></div>
+    <div class="keys"></div>
+    <div class="done"><div class="dt">じょうずに ひけたね！</div><button class="btn b-stack" data-mode="guide">もういっかい</button></div>
+  </div>
+</div>
+
+<!-- ===== てがみ ===== -->
+<div id="letter" class="modal letter hidden">
+  <div class="card">
+    <img src="assets/images/ken-party.png" class="card-ken" alt="">
+    <h2>けんちゃん<br><span>8</span>さいの おたんじょうび<br>おめでとう！</h2>
+    <p>うまれて きてくれて ほんとうに ありがとう。<br>
+      いつも げんきで やさしい けんちゃんが<br>だいすきだよ。<br>
+      8さいも いっぱい あそんで、いっぱい わらって、<br>すてきな 1ねんに しようね！</p>
+    <p class="from">パパと ママより</p>
+    <button class="btn b-stack" data-close>とじる</button>
+  </div>
+</div>
+
+<!-- ===== オーバーレイ ===== -->
+<div id="start" class="overlay hidden">
+  <div class="start-card">
+    <img src="assets/images/ken-chibi.png" class="start-ken" alt="">
+    <div class="start-text">けんちゃんへ</div>
+    <div class="start-btn">タップしてね！</div>
+  </div>
+</div>
+<div id="gift" class="overlay hidden">
+  <div class="gift-msg">けんちゃんに<br>プレゼントが とどいたよ！</div>
+  <div id="giftBox" class="giftbox"><div class="lid"><i class="bow l"></i><i class="bow r"></i></div><div class="box"></div></div>
+  <div class="gift-hint">タップして あけてね！<span id="giftCount">（あと 3かい）</span></div>
+</div>
+<div id="final" class="overlay hidden"><div class="final-t">もうすぐ 8さい！</div><div id="finalNum"></div></div>
+<div id="flash" class="hidden"></div>
+
+<canvas id="fxFront"></canvas>
+<button id="soundBtn" aria-label="おと"></button>
+
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/stack.js"></script>
+<script src="js/piano.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

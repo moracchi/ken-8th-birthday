@@ -1,7 +1,7 @@
 /* ===== けんちゃん 8さい たんじょうびページ ===== */
 const App = (() => {
-  // 誕生日：2026年12月18日 0:00（見ている端末の時刻）
-  const BIRTHDAY = new Date(2026, 11, 18, 0, 0, 0).getTime();
+  // 生まれた時刻：2026年12月18日 午前10時2分（見ている端末の時刻）
+  const BIRTHDAY = new Date(2026, 11, 18, 10, 2, 0).getTime();
   const DAY = 86400000;
   const params = new URLSearchParams(location.search);
   let target = BIRTHDAY;
@@ -80,7 +80,14 @@ const App = (() => {
   }
   function tick() {
     const ms = target - Date.now();
-    if (ms <= 0) { clearInterval(tickTimer); goParty(true); return; }
+    if (partyStarted || giftShown) return;
+    if (ms <= 0) {
+      clearInterval(tickTimer);
+      // 画面を見ながら0になった → そのまま演出。あとから開いた・戻ってきた → プレゼント箱から
+      const live = started && finalOn && document.visibilityState === 'visible' && -ms < 5000;
+      if (live) goParty(true); else arriveLater();
+      return;
+    }
     if (ms <= 10500 && !finalOn) startFinal();
     const sec = Math.floor(ms / 1000);
     const v = { d: Math.floor(sec / 86400), h: Math.floor((sec % 86400) / 3600), m: Math.floor((sec % 3600) / 60), s: sec % 60 };
@@ -101,7 +108,7 @@ const App = (() => {
     document.querySelectorAll('#meter .cells span').forEach((c, i) => { c.classList.toggle('on', i < lit); c.classList.toggle('blink', i === lit); });
     // 見出し
     const z = sleeps();
-    const head = ms < 3600000 ? 'あと すこしで 8さい！ ドキドキ…！' : z <= 0 ? 'きょうの よる 12じに 8さい！' : z === 1 ? 'いよいよ あした 8さい！' : `あと ${z}かい ねたら 8さい！`;
+    const head = ms < 3600000 ? 'あと すこしで 8さい！ ドキドキ…！' : z <= 0 ? 'きょうの あさ 10じ2ふんに 8さい！' : z === 1 ? 'いよいよ あした 8さい！' : `あと ${z}かい ねたら 8さい！`;
     if ($('#sub').textContent !== head) $('#sub').textContent = head;
     document.body.classList.toggle('soon', ms < DAY);
     document.body.classList.toggle('hurry', ms < 3600000);
@@ -130,7 +137,20 @@ const App = (() => {
   }
 
   /* ---------- 当日 ---------- */
+  // カウントダウン画面のまま時刻を過ぎていたとき（タブを開きっぱなし・スリープ明けなど）
+  function arriveLater() {
+    if (partyStarted || giftShown) return;
+    mode = 'party'; finalOn = false;
+    $('#final').classList.add('hidden'); $('#start').classList.add('hidden');
+    if (gameOpen) { StackGame.close(); Piano.close(); }
+    SND.stopBgm(); SND.stopSong();
+    $('#countdown').classList.add('hidden');
+    document.body.classList.remove('soon', 'hurry');
+    showGift();
+  }
+  let giftShown = false;
   function showGift() {
+    if (giftShown) return; giftShown = true;
     const gEl = $('#gift'); gEl.classList.remove('hidden');
     let taps = 0;
     const box = $('#giftBox');
@@ -322,7 +342,13 @@ const App = (() => {
   function paintSound() { $('#soundBtn').textContent = SND.muted ? '🔇' : '🔊'; }
   let wakeLock = null;
   async function keepAwake() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* 非対応 */ } }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock) keepAwake(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (wakeLock) keepAwake();
+    if (mode === 'countdown') tick();   // 戻ってきた瞬間に時刻をチェック
+  });
+  window.addEventListener('pageshow', () => { if (mode === 'countdown') tick(); });
+  window.addEventListener('focus', () => { if (mode === 'countdown') tick(); });
 
   return { init, onGameClosed };
 })();

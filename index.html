@@ -16,6 +16,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script>
+/* iPadのSafariで「実際に見えている広さ」に合わせる（アドレスバー・タブバーの分を引いた大きさ） */
+(function () {
+  function fit() {
+    var vv = window.visualViewport;
+    var w = Math.round(vv ? vv.width : window.innerWidth) || document.documentElement.clientWidth;
+    var h = Math.round(vv ? vv.height : window.innerHeight) || document.documentElement.clientHeight;
+    var s = document.documentElement.style;
+    s.setProperty('--app-w', w + 'px'); s.setProperty('--app-h', h + 'px');
+    s.setProperty('--vw', w / 100 + 'px'); s.setProperty('--vh', h / 100 + 'px');
+    s.setProperty('--vmin', Math.min(w, h) / 100 + 'px');
+    window.scrollTo(0, 0);
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 120); setTimeout(fit, 500); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  window.addEventListener('pageshow', fit);
+  document.addEventListener('DOMContentLoaded', fit);
+})();
+</script>
 </head>
 <body>
 
